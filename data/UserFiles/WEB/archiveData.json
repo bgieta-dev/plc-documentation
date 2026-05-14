@@ -1,0 +1,8 @@
+{
+  s1: [:="Archive"."S1"[0]:, :="Archive"."S1"[1]:, :="Archive"."S1"[2]:, :="Archive"."S1"[3]:, :="Archive"."S1"[4]:, :="Archive"."S1"[5]:, :="Archive"."S1"[6]:, :="Archive"."S1"[7]:],
+  s2: [:="Archive"."S2"[0]:, :="Archive"."S2"[1]:, :="Archive"."S2"[2]:, :="Archive"."S2"[3]:, :="Archive"."S2"[4]:, :="Archive"."S2"[5]:, :="Archive"."S2"[6]:, :,="Archive"."S2"[7]:],
+  s3: [:="Archive"."S3"[0]:, :="Archive"."S3"[1]:, :="Archive"."S3"[2]:, :="Archive"."S3"[3]:, :="Archive"."S3"[4]:, :="Archive"."S3"[5]:, :="Archive"."S3"[6]:, :="Archive"."S3"[7]:],
+  s4: [:="Archive"."S4"[0]:, :="Archive"."S4"[1]:, :="Archive"."S4"[2]:, :="Archive"."S4"[3]:, :="Archive"."S4"[4]:, :="Archive"."S4"[5]:, :="Archive"."S4"[6]:, :="Archive"."S4"[7]:],
+  s5: [:="Archive"."S5"[0]:, :="Archive"."S5"[1]:, :="Archive"."S5"[2]:, :="Archive"."S5"[3]:, :="Archive"."S5"[4]:, :="Archive"."S5"[5]:, :="Archive"."S5"[6]:, :="Archive"."S5"[7]:],
+  s6: [:="Archive"."S6"[0]:, :="Archive"."S6"[1]:, :="Archive"."S6"[2]:, :="Archive"."S6"[3]:, :="Archive"."S6"[4]:, :="Archive"."S6"[5]:, :="Archive"."S6"[6]:, :="Archive"."S6"[7]:],
+}

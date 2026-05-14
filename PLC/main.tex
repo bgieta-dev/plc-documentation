@@ -1,0 +1,359 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[polish]{babel}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage{geometry}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{fancyhdr}
+\usepackage{array}
+\usepackage{float}
+
+\geometry{margin=2.5cm}
+
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Kacper i Maks}
+\lhead{Dokumentacja Techniczna Systemu PLC}
+\cfoot{\thepage}
+
+\title{Dokumentacja Techniczna Projektu: \\ Inteligentny System Nawadniania Sześcio-strefowego}
+\author{Kacper i Maks}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\newpage
+\tableofcontents
+\newpage
+
+\section{Opis teoretyczny i założenia projektowe}
+    System automatycznego nawadniania ma na celu optymalizację gospodarki wodnej w sześciu niezależnych strefach. Proces opiera się na deterministycznym sterowaniu PLC, które integruje odczyty z sensorów wilgotności gleby z predefiniowanymi harmonogramami użytkownika ("recepturami"). 
+
+    Automatyzacja pozwala na:
+    \begin{itemize}
+        \item Precyzyjne dozowanie wody w oparciu o stan rzeczywisty gleby.
+        \item Realizację nawadniania w zadanym przez użytkownika przedziale czasowym.
+        \item Zdalny monitoring procesowy przez interfejs Web.
+        \item Ostrzeganie i uniemożliwianie realizacji operacji zabronionych (ograniczenie podlewania do maksymalnie 1 strefy w zadanym przez użytkownika przedziale czasowym w tym informacja o błędzie w przypadku próby ustawienia dwóch nakładających się przedziałów czasu podlewania, uniemożliwienie zapisu błędnie wypełnionej "receptury" w tym informacja o błędzie)
+    \end{itemize}
+
+\section{Podział pracy w zespole}
+Projekt został zrealizowany przez dwuosobowy zespół:
+\begin{itemize}
+    \item \textbf{Maks:} Opracowanie warstwy serwera WWW (HTML5/JS), implementacja Web JSON API. Optymalizację kodu LAD.
+    \item \textbf{Kacper:} Implementacja logiki sterownika w języku LAD, budowa interfejsu HMI na panelu KTP700, konfiguracja tagów PLC oraz wdrożenie nastaw sprzętowych.
+\end{itemize}
+
+\section{Badania literaturowe}
+    Współczesne systemy nawadniania stanowią obecnie integralny element systemów automatyki budynkowej oraz rozwiązań klasy Smart Home. W projektowanym układzie zastosowano sterownik PLC Siemens S7-1200, którego wykorzystanie zapewnia wysoką niezawodność pracy.
+    
+    Architektura systemu została opracowana z uwzględnieniem ograniczeń wydajności źródeł zasilania hydraulicznego, w szczególności pomp odpowiedzialnych za tłoczenie wody do sekcji nawadniających. Z tego względu wykluczono możliwość jednoczesnego załączania wszystkich stref podlewania. Sterowanie realizowane jest sekwencyjnie, zgodnie z harmonogramem definiowanym przez użytkownika. Parametry programu obejmują godzinę rozpoczęcia procesu nawadniania oraz maksymalny czas pracy dla każdej strefy.
+    
+    System wykorzystuje czujniki wilgotności gleby pracujące w pętli sprzężenia zwrotnego. Odczyty z czujników są na bieżąco analizowane przez sterownik PLC, co umożliwia dynamiczną korekcję czasu podlewania. W przypadku osiągnięcia zadanej wartości wilgotności przed upływem maksymalnego czasu pracy, dana sekcja zostaje automatycznie wyłączona. Takie rozwiązanie pozwala na optymalne podlewanie wymagających roślin.
+    
+    Sterowanie systemem realizowane jest w dwóch niezależnych trybach pracy: automatycznym oraz ręcznym. W trybie automatycznym wykonywane są programy nawadniania zapisane przez użytkownika, natomiast tryb ręczny umożliwia bezpośrednie sterowanie zaworami z poziomu panelu operatorskiego HMI. Przełączanie pomiędzy trybami odbywa się za pomocą przełącznika obrotowego, przy czym logika sterownika uniemożliwia jednoczesną aktywację obu trybów. W danym momencie aktywny może być wyłącznie jeden stan pracy systemu.
+    
+    Interfejs operatorski został wyposażony w obsługę trzech wersji językowych: polskiej, angielskiej oraz niemieckiej. Implementacja wielojęzycznego środowiska HMI zwiększa uniwersalność rozwiązania oraz umożliwia jego wykorzystanie w środowiskach międzynarodowych. Dodatkowo system udostępnia funkcję monitorowania parametrów pracy poprzez wbudowany WebSerwer sterownika PLC. Użytkownik ma możliwość zdalnego podglądu aktualnych wartości wilgotności dla każdej strefy nawadniania.
+    
+    W celu zwiększenia poziomu bezpieczeństwa eksploatacji zastosowano obwód awaryjnego zatrzymania \textit{E-STOP}, zrealizowany w oparciu o przemysłowy przycisk bezpieczeństwa typu ,,grzybek''. Aktywacja przycisku powoduje natychmiastowe wyłączenie wszystkich wyjść odpowiedzialnych za sterowanie zaworami oraz pompą. Dodatkowo układ wyposażono w osobny przycisk \textit{RESET} bezpieczeństwa, którego zadaniem jest świadome potwierdzenie gotowości systemu do ponownego uruchomienia. Samo mechaniczne odblokowanie przycisku \textit{E-STOP} poprzez jego ,,odkręcenie'' nie powoduje automatycznego wznowienia pracy instalacji. Rozwiązanie to eliminuje ryzyko niekontrolowanego restartu systemu po zaniku stanu awaryjnego i jest zgodne z praktykami stosowanymi w przemysłowych układach sterowania.
+
+\section{Algorytm działania programu}
+%tu wkleićć zdjęcie działania algorytmu w postaci blokowej
+
+\section{Program opatrzony komentarzami}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.5\linewidth]{spis_programu_i_podprogramow.png}
+        \caption{Spis wszystkich elementów programu PLC}
+    \end{figure}
+    \subsection{Program główny Main [OB1]}
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=1\linewidth]{main_net1.png}
+            \caption{Network 1 programu Main [OB1]}
+        \end{figure}
+
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=1\linewidth]{main_net2.png}
+            \caption{Network 2 programu Main [OB1]}
+        \end{figure}
+
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=1\linewidth]{main_net3.png}
+            \caption{Network 3 programu Main [OB1]}
+        \end{figure}
+
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=1\linewidth]{main_net4.png}
+            \caption{Network 4 programu Main [OB1] (na rysunku widać wywołanie tylko dla strefy 1, dla pozostałych stref występuje analogiczne wywołanie funkcji "Watering")}
+        \end{figure}
+
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=1\linewidth]{main_net5.png}
+            \caption{Network 5 programu Main [OB1]}
+        \end{figure}
+
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=1\linewidth]{main_net6.png}
+            \caption{Network 6 programu Main [OB1]}
+        \end{figure}
+
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=1\linewidth]{main_net7_1.png}
+        \end{figure}
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=1\linewidth]{main_net7_2.png}
+            \caption{Network 7 programu Main [OB1]}
+        \end{figure}
+
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=1\linewidth]{main_net8.png}
+            \caption{Network 8 programu Main [OB1]}
+        \end{figure}
+
+    \subsection{Funkcja CheckOverlapTime [FC6]}
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=1\linewidth]{checkoverlaptime_stopka.png}
+            \caption{Spis parametrów funkcji CheckOverlapTime [FC6]}
+        \end{figure}
+        
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=1\linewidth]{checkoverlaptime_net1.png}
+            \caption{Network 1 funkcji CheckOverlapTime [FC6]}
+        \end{figure}
+
+    \subsection{Funkcja CoveringProgramChecker [FC3]}
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=1\linewidth]{coveringprogramchecker_stopka.png}
+            \caption{Spis parametrów funkcji CoveringProgramChecker [FC3]}
+        \end{figure}
+        
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=1\linewidth]{coveringprogramchecker_net1.png}
+            \caption{Network 1 funkcji CoveringProgramChecker [FC3] (na rysunku widać wywołanie tylko dla strefy 1, dla pozostałych stref występuje analogiczne wywołanie funkcji)}
+        \end{figure}
+
+    \subsection{Funkcja DaysFromHMIToByte [FC4]}
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=1\linewidth]{daysfromhmitobyte_stopka.png}
+            \caption{Spis parametrów funkcji DaysFromHMIToByte [FC4]}
+        \end{figure}
+        
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=1\linewidth]{daysfromhmitobyte_net1.png}
+            \caption{Network 1 funkcji DaysFromHMIToByte [FC4]}
+        \end{figure}
+
+    \subsection{Funkcja RecipeChecker [FC5]}
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=1\linewidth]{recipechecker_stopka.png}
+            \caption{Spis parametrów funkcji RecipeChecker [FC5]}
+        \end{figure}
+        
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=1\linewidth]{recipechecker_net1.png}
+            \caption{Network 1 funkcji RecipeChecker [FC5]}
+        \end{figure}
+
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=1\linewidth]{recipechecker_net2.png}
+            \caption{Network 2 funkcji RecipeChecker [FC5]}
+        \end{figure}
+
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=1\linewidth]{recipechecker_net3.png}
+            \caption{Network 3 funkcji RecipeChecker [FC5]}
+        \end{figure}
+
+    \subsection{Funkcja SaveProgram [FC1]}
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=1\linewidth]{saveprogram_stopka.png}
+            \caption{Spis parametrów funkcji SaveProgram [FC1]}
+        \end{figure}
+        
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=1\linewidth]{saveprogram_net1.png}
+            \caption{Network 1 funkcji SaveProgram [FC1]}
+        \end{figure}
+
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=1\linewidth]{saveprogram_net2.png}
+            \caption{Network 2 funkcji SaveProgram [FC1]}
+        \end{figure}
+
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=1\linewidth]{saveprogram_net3.png}
+            \caption{Network 3 funkcji SaveProgram [FC1]}
+        \end{figure}
+
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=1\linewidth]{saveprogram_net4_1.png}
+        \end{figure}
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=1\linewidth]{saveprogram_net4_2.png}
+            \caption{Network 4 funkcji SaveProgram [FC1]}
+        \end{figure}
+
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=1\linewidth]{saveprogram_net5.png}
+            \caption{Network 5 funkcji SaveProgram [FC1]}
+        \end{figure}
+
+    \subsection{Funkcja Watering [FC2]}
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=1\linewidth]{watering_stopka.png}
+            \caption{Spis parametrów funkcji Watering [FC2]}
+        \end{figure}
+        
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=1\linewidth]{watering_net1_1.png}
+        \end{figure}
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=1\linewidth]{watering_net1_2.png}
+            \caption{Network 1 funkcji Watering [FC2] (w bloku RD\_LOC\_T dni liczone są od Niedzieli, która oznaczona jest indeksem 1 - \#CurrentDay)}
+        \end{figure}
+
+    \subsection{Blok funkcyjny Archivieser [FB1]}
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=1\linewidth]{archivieser_stopka.png}
+            \caption{Spis parametrów bloku funkcyjnego Archivieser [FB1]}
+        \end{figure}
+        
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=1\linewidth]{archivieser_net1_1.png}
+        \end{figure}
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=1\linewidth]{archivieser_net1_2.png}
+            \caption{Network 1 bloku funkcyjnego Archivieser [FB1]}
+        \end{figure}
+
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=1\linewidth]{archivieser_net2.png}
+            \caption{Network 2 bloku funkcyjnego Archivieser [FB1]}
+        \end{figure}
+
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=1\linewidth]{archivieser_db.png}
+            \caption{Struktura bloku danych Archivieser\_DB [DB5] bloku funkcyjnego Archivieser [FB1] (zapisuje dane do wyświetlenia na wykresie na serwerze WEB sterownika)}
+        \end{figure}
+        
+
+\section{Spis i wykaz: Tag, DB, wykorzystanej przestrzeni adresowej}
+    \subsection{Wykaz Tagów PLC}
+        \subsubsection{Grupy tagów PLC}
+            \begin{figure}[H]
+                \centering
+                \includegraphics[width=0.5\linewidth]{spis_grup_PLC_tags.png}
+                \caption{Spis wszystkich grup tagów programu PLC}
+            \end{figure}
+        
+        \subsubsection{Wszystkie tagi PLC}
+            \begin{figure}[H]
+                \centering
+                \includegraphics[width=1\linewidth]{wszystkietagi_PLC_1.png}
+            \end{figure}
+            \begin{figure}[H]
+                \centering
+                \includegraphics[width=1\linewidth]{wszystkietagi_PLC_2.png}
+                \caption{Spis wszystkich tagów programu PLC}
+            \end{figure}
+        
+    \subsection{Wykaz tagów HMI}
+        \subsubsection{Grupy tagów HMI}
+            \begin{figure}[H]
+                \centering
+                \includegraphics[width=0.5\linewidth]{spis_grup_HMI_tags.png}
+                \caption{Spis wszystkich grup tagów wizualizacji HMI}
+            \end{figure}
+
+        \subsubsection{Wszystkie tagi HMI}
+            \begin{figure}[H]
+                \centering
+                \includegraphics[width=1\linewidth]{wszystkietagi_HMI_1.png}
+            \end{figure}
+            \begin{figure}[H]
+                \centering
+                \includegraphics[width=1\linewidth]{wszystkietagi_HMI_2.png}
+                \caption{Spis wszystkich tagów wizualizacji HMI (wszystkie tagi są odświerzane z czasem 1s, jedynym wyjątkiem od reguły są sygnały błędów i komunikatów)}
+            \end{figure}
+
+    \subsection{Wykaz wykorzystanych bloków danych i ich zmiennych}
+        \subsubsection{Blok danych DB\_ZoneParameters [DB1]}
+            \begin{figure}[H]
+                \centering
+                \includegraphics[width=1\linewidth]{db_zoneparameters_db.png}
+                \caption{Struktura bloku danych DB\_ZoneParameters [DB1]}
+            \end{figure}
+
+        \subsubsection{Blok danych Time [DB3]}
+            \begin{figure}[H]
+                \centering
+                \includegraphics[width=1\linewidth]{time_db.png}
+                \caption{Struktura bloku danych Time [DB3]}
+            \end{figure}
+
+        \subsubsection{Blok danych Archive [DB2]}
+            \begin{figure}[H]
+                \centering
+                \includegraphics[width=1\linewidth]{archive_db.png}
+                \caption{Struktura bloku danych Archive [DB2] (Utworzono analogiczne tablice dla stref 2-6 - S2,S3...)}
+            \end{figure}
+
+\section{Parametry sterownika PLC}
+    \subsection{Zajęta pamięć sterownika (wartosć w \%):}
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=0.35\linewidth]{zajeta_pamiec.png}
+            \caption{Zajeta pamięć sterownika (wyrażona w \%)}
+        \end{figure}
+
+    \subsection{Czas trwania cyklu programu (wartość ms):}
+        \begin{figure}[H]
+            \centering
+            \includegraphics[width=0.35\linewidth]{czas_cyklu.png}
+            \caption{Czas trwania cyklu programu minimalnego, ostatniego i maksymalnego (wartości podane w ms)}
+        \end{figure}
+
+
+\section{Wnioski}
+    Zrealizowany system łączy klasyczną niezawodność PLC z nowoczesnym interfejsem Web. Zastosowanie optymalizacji CMP oraz modułowej architektury pozwoliło na stworzenie wydajnego i przejrzystego dla programisty programu w TIA portal (zmniejszenie liczby linijek kodu i rozbicie go na mniejsze, w tym czytelniejsze bloki).
+
+\end{document}

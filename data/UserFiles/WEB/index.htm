@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>PLC Humidity Archive</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f4f4f4; }
+        .container { width: 85%; margin: auto; background: white; padding: 25px; border-radius: 8px; box-shadow: 0 0 15px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #333; margin-top: 0; }
+        canvas { background-color: #fff; width: 100% !important; height: auto !important; }
+    </style>
+    <!-- Use local jQuery if possible, or reliable CDN -->
+    <script src="jquery-2.2.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="myJS.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>PLC Humidity Archive</h1>
+        <canvas id="humidityChart"></canvas>
+    </div>
+</body>
+</html>
