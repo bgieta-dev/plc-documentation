@@ -63,7 +63,19 @@ Projekt został zrealizowany przez dwuosobowy zespół:
     W celu zwiększenia poziomu bezpieczeństwa eksploatacji zastosowano obwód awaryjnego zatrzymania \textit{E-STOP}, zrealizowany w oparciu o przemysłowy przycisk bezpieczeństwa typu ,,grzybek''. Aktywacja przycisku powoduje natychmiastowe wyłączenie wszystkich wyjść odpowiedzialnych za sterowanie zaworami oraz pompą. Dodatkowo układ wyposażono w osobny przycisk \textit{RESET} bezpieczeństwa, którego zadaniem jest świadome potwierdzenie gotowości systemu do ponownego uruchomienia. Samo mechaniczne odblokowanie przycisku \textit{E-STOP} poprzez jego ,,odkręcenie'' nie powoduje automatycznego wznowienia pracy instalacji. Rozwiązanie to eliminuje ryzyko niekontrolowanego restartu systemu po zaniku stanu awaryjnego i jest zgodne z praktykami stosowanymi w przemysłowych układach sterowania.
 
 \section{Algorytm działania programu}
-%tu wkleićć zdjęcie działania algorytmu w postaci blokowej
+    Poniższe schematy blokowe prezentują architekturę oraz algorytm działania systemu z podziałem na logikę sterownika PLC oraz warstwę interfejsu użytkownika HMI i komunikacji.
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{plc.png}
+        \caption{Schemat blokowy logiki sterownika PLC i algorytmu w OB1}
+    \end{figure}
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{hmi.png}
+        \caption{Schemat blokowy interfejsów panelu operatorskiego oraz aplikacji webowej}
+    \end{figure}
 
 \section{Program opatrzony komentarzami}
     \begin{figure}[H]
@@ -354,6 +366,15 @@ Projekt został zrealizowany przez dwuosobowy zespół:
 
 
 \section{Wnioski}
-    Zrealizowany system łączy klasyczną niezawodność PLC z nowoczesnym interfejsem Web. Zastosowanie optymalizacji CMP oraz modułowej architektury pozwoliło na stworzenie wydajnego i przejrzystego dla programisty programu w TIA portal (zmniejszenie liczby linijek kodu i rozbicie go na mniejsze, w tym czytelniejsze bloki).
+    Zrealizowany system udowadnia, że możliwe jest połączenie klasycznej, przemysłowej niezawodności sterowników PLC z nowoczesnymi technologiami webowymi. Zastosowanie optymalizacji za pomocą instrukcji porównań (CMP) oraz modułowej architektury pozwoliło na stworzenie wydajnego i przejrzystego programu w środowisku TIA Portal. Dzięki temu zredukowano całkowitą objętość kodu, dzieląc go na mniejsze, wysoce czytelne i wyspecjalizowane bloki funkcyjne (np. walidacja receptur czy obsługa stref nawadniania).
+
+    Dodatkowo, projekt wykazał następujące zalety:
+    \begin{itemize}
+        \item \textbf{Bezpieczeństwo i niezawodność:} Implementacja sprzętowego obwodu STOP w połączeniu z wymuszonym przyciskiem RESET oraz systemem walidacji wprowadzanych programów (\textit{CheckOverlapTime}, \textit{CoveringProgramChecker}) minimalizuje ryzyko wystąpienia przeciążeń układu hydraulicznego oraz błędów operatora.
+        \item \textbf{Elastyczność sterowania:} Niezależne działanie układu w trybie automatycznym oraz manualnym znacząco ułatwia procedury serwisowe, a precyzyjna integracja z rzeczywistymi pomiarami z czujników wilgotności zapewnia optymalne dozowanie wody.
+        \item \textbf{Ergonomia interfejsu (HMI i Web):} Panel operatorski jest intuicyjny, posiada zintegrowany system alarmowania oraz obsługuje trzy języki. Zintegrowany WebSerwer AWP, wykorzystujący JS oraz asynchroniczne pobieranie danych w formacie JSON, oferuje czytelną formę monitorowania historii na wykresach bez nadmiernego obciążania cyklu PLC.
+    \end{itemize}
+
+    Podsumowując, zrealizowany system stanowi kompletną i przemyślaną aplikację. Skutecznie realizuje on główne założenie procesu nawadniania, uwzględniając przy tym rozbudowane aspekty diagnozy stanów, bezpieczeństwa maszynowego oraz nowoczesnego i zdalnego dostępu do danych procesowych.
 
 \end{document}
